@@ -1,0 +1,72 @@
+name: iOS CI
+
+on:
+  push:
+    branches:
+      - main
+      - codex/**
+  pull_request:
+
+jobs:
+  build-test-analyze:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -switch /Applications/Xcode.app/Contents/Developer
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Resolve simulator id
+        id: sim
+        run: |
+          SIM_ID=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone 16/ {print $2; exit}')
+          if [ -z "$SIM_ID" ]; then
+            SIM_ID=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')
+          fi
+
+          if [ -z "$SIM_ID" ]; then
+            echo "No iOS simulator available"
+            exit 1
+          fi
+
+          echo "sim_id=$SIM_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          xcodebuild \
+            -project KAMITrace.xcodeproj \
+            -scheme KAMITrace \
+            -destination "generic/platform=iOS Simulator" \
+            build
+
+      - name: Test
+        run: |
+          xcodebuild \
+            -project KAMITrace.xcodeproj \
+            -scheme KAMITrace \
+            -destination "id=${{ steps.sim.outputs.sim_id }}" \
+            test
+
+      - name: Analyze
+        run: |
+          xcodebuild \
+            -project KAMITrace.xcodeproj \
+            -scheme KAMITrace \
+            -destination "generic/platform=iOS Simulator" \
+            analyze
+
+      - name: Upload DerivedData on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: derived-data
+          path: ~/Library/Developer/Xcode/DerivedData
+          if-no-files-found: ignore

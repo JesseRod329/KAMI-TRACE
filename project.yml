@@ -1,0 +1,73 @@
+name: KAMITrace
+options:
+  minimumXcodeGenVersion: 2.38.0
+configs:
+  Debug: debug
+  Beta: release
+  Release: release
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    MARKETING_VERSION: 1.5
+    CURRENT_PROJECT_VERSION: 1
+    TARGETED_DEVICE_FAMILY: 1
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    CODE_SIGN_STYLE: Automatic
+    PRODUCT_BUNDLE_IDENTIFIER: com.kamitrace.app
+  configs:
+    Debug:
+      KAMI_TRACE_BUILD_CHANNEL: debug
+    Beta:
+      KAMI_TRACE_BUILD_CHANNEL: testFlight
+    Release:
+      KAMI_TRACE_BUILD_CHANNEL: release
+targets:
+  KAMITrace:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: KAMITrace
+        excludes:
+          - "Assets.xcassets"
+          - "Info.plist"
+          - "**/*.md"
+    resources:
+      - path: KAMITrace/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: KAMITrace
+        PRODUCT_BUNDLE_IDENTIFIER: com.kamitrace.app
+        INFOPLIST_FILE: KAMITrace/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        DEVELOPMENT_TEAM: ""
+    scheme:
+      testTargets:
+        - KAMITraceTests
+        - KAMITraceUITests
+
+  KAMITraceTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - KAMITraceTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: KAMITrace
+
+  KAMITraceUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - KAMITraceUITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: KAMITrace
